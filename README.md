@@ -58,7 +58,8 @@ claude setup-token
    - **Machine type:** `e2-micro`
    - **Boot disk:** Debian 12, ‏Standard persistent disk, ‏30GB
    - **Firewall:** מסמנים את **Allow HTTP traffic** ואת **Allow HTTPS traffic**
-3. כדי שהכתובת לא תשתנה: **VPC network ← IP addresses** ← ליד ה-IP של המכונה לוחצים **Reserve static address** (חינם כל עוד המכונה דולקת).
+3. **לא לעצור את המכונה (Stop).** הכתובת שלה נשמרת כל עוד היא דולקת, וגם אחרי הפעלה מחדש (Reset). אם עוצרים ומפעילים, הכתובת עלולה להשתנות, ואז מריצים שוב `bash deploy/setup.sh` ומעדכנים את ה-Webhook ב-Meta. בחרנו לא לשריין כתובת קבועה כדי לא להסתכן בחיוב.
+3.5 **התראת תקציב (רשת ביטחון):** Billing ← Budgets & alerts ← Create budget: סכום 1$, עם התראות במייל. אם משהו יתחיל לעלות כסף, תקבל מייל.
 4. מכינים את הקוד להעלאה. במחשב שלך, בתיקיית הפרויקט:
    ```bash
    git archive -o nba-bot.zip HEAD
