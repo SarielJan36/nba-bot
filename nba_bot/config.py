@@ -24,7 +24,7 @@ WA_TEMPLATE_LANG = _env("WA_TEMPLATE_LANG", "he")
 ALLOWED_NUMBERS = {n.strip().lstrip("+") for n in _env("ALLOWED_NUMBERS").split(",") if n.strip()}
 
 # --- Claude ---
-CLAUDE_MODEL = _env("CLAUDE_MODEL", "claude-opus-5-5")
+CLAUDE_MODEL = _env("CLAUDE_MODEL", "opus")  # CLI alias: latest Opus on the subscription
 CLAUDE_EFFORT = _env("CLAUDE_EFFORT", "low")
 
 # --- Schedule ---

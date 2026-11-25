@@ -1,7 +1,7 @@
 """Local testing without WhatsApp.
 
   python cli.py ranking [--date 2026-11-24] [--teams LAL,POR] [--players "Deni Avdija"]
-  python cli.py recaps  [--date 2026-11-24]          (calls Claude, needs ANTHROPIC_API_KEY)
+  python cli.py recaps  [--date 2026-11-24]          (calls Claude via your Claude Code login)
   python cli.py chat                                 (talk to the bot in the terminal)
   python cli.py morning                              (run the 8:00 job with a fake WhatsApp)
 """

@@ -25,7 +25,7 @@ SCHEMA = {
 def parse_favorites(text: str) -> dict:
     teams = "\n".join(f"{abbr}: {TEAMS_EN[abbr]} / {TEAMS_HE[abbr]}" for abbr in sorted(TEAMS_EN))
     prompt = f"Team list:\n{teams}\n\nFan's message:\n{text}"
-    out = llm.ask_json(SYSTEM, prompt, SCHEMA, max_tokens=4000)
+    out = llm.ask_json(SYSTEM, prompt, SCHEMA)
     out["teams"] = sorted(set(out["teams"]))
     out["players"] = sorted(set(out["players"]))
     return out
