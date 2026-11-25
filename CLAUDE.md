@@ -21,6 +21,7 @@ WhatsApp bot for Sariel: every morning at 08:00 (Israel) it sends a spoiler-free
 ## Key decisions
 - "Last night" = Israel date minus one (US game date). Unfinished games are listed separately; cache refreshes every 10 min until all are final.
 - WhatsApp 24h window: inside it the morning ranking goes out free-form (free); outside it the `nba_morning` template (2 params + quick reply "הצג דירוג") opens the window.
+- Ranking tags must not reveal how a game unfolds. Sariel rejected "קאמבק" (seeing a 30-point deficit would reveal the comeback). He is fine with "סיום מותח" and "הוכרע מוקדם" (low-rated games aren't watched anyway).
 - Highlights are YouTube search links (ESPN clips are geo-restricted).
 - Hosting must be free (Sariel rejected Railway's $5/mo): Google Cloud e2-micro Always Free VM, Debian 12. `deploy/setup.sh` installs swap, Claude CLI, venv, a systemd unit `nba-bot`, and Caddy with an automatic HTTPS cert on `<ip-dashed>.sslip.io`. Code is uploaded as `git archive` zip via the browser SSH window.
 - Model: `CLAUDE_MODEL` env (CLI alias, default `opus`), effort low.
