@@ -58,7 +58,9 @@ def send_recaps(wa, user: dict):
         log.exception("recap agent failed")
         texts = {}
         wa.text(user["phone"], "לא הצלחתי לכתוב סיכומים כרגע, הנה התוצאות והתקצירים:")
-    wa.text(user["phone"], messages.recaps(day, ranked, texts))
+    # Games with your favorites first, then the rest by rating.
+    ordered = sorted(ranked, key=lambda g: not g["favorites_hit"])
+    wa.text(user["phone"], messages.recaps(day, ordered, texts))
 
 
 def handle_message(wa, phone: str, text: str):
@@ -82,7 +84,7 @@ def handle_message(wa, phone: str, text: str):
         send_recaps(wa, user)
     elif cmd == "favorites":
         db.upsert_user(phone, state="awaiting_favorites")
-        wa.text(phone, "כרגע המועדפים שלך: " + messages.favorites_summary(user["fav_teams"], user["fav_players"])
+        wa.text(phone, "כרגע המועדפים שלך: " + messages.favorites_summary(user["fav_teams"], user["fav_players_he"])
                 + "\n\nכתוב את הרשימה החדשה (היא תחליף את הקודמת), או *דלג* כדי לאפס.")
     elif cmd == "stop":
         db.upsert_user(phone, state="stopped")
@@ -96,7 +98,7 @@ def handle_message(wa, phone: str, text: str):
 
 def _save_favorites(wa, phone: str, text: str):
     if text.strip() in {"דלג", "skip", "אין"}:
-        found = {"teams": [], "players": [], "unclear": []}
+        found = {"teams": [], "players": [], "players_he": [], "unclear": []}
     else:
         try:
             found = prefs.parse_favorites(text)
@@ -104,8 +106,9 @@ def _save_favorites(wa, phone: str, text: str):
             log.exception("favorites agent failed")
             wa.text(phone, "משהו השתבש בזיהוי. נסה לכתוב שוב, למשל: _לייקרס, יוקיץ'_")
             return
-    db.upsert_user(phone, fav_teams=found["teams"], fav_players=found["players"], state="active")
-    reply = "✅ שמרתי! המועדפים שלך: " + messages.favorites_summary(found["teams"], found["players"])
+    db.upsert_user(phone, fav_teams=found["teams"], fav_players=found["players"],
+                   fav_players_he=found["players_he"], state="active")
+    reply = "✅ שמרתי! המועדפים שלך: " + messages.favorites_summary(found["teams"], found["players_he"])
     if found["unclear"]:
         reply += "\n🤔 לא זיהיתי: " + ", ".join(found["unclear"]) + " (כתוב *מועדפים* כדי לתקן)"
     reply += "\n\nהדירוג יגיע כל בוקר ב-8:00. רוצה לראות עכשיו את הדירוג של הלילה האחרון?"

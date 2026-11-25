@@ -12,7 +12,8 @@ WhatsApp bot for Sariel: every morning at 08:00 (Israel) it sends a spoiler-free
 - `nba_bot/espn.py` data agent: ESPN public site API (`/scoreboard?dates=`, `/summary?event=`), no key. Computes drama metrics from play-by-play + win probability.
 - `nba_bot/rating.py` rating agent: deterministic 0-10, weights calibrated on 56 games from 17-24 Nov 2026. Never put an LLM here: the morning message must not leak results.
 - `nba_bot/recap.py` recap agent (Claude, structured JSON), lazy on button tap, cached per night in SQLite.
-- `nba_bot/prefs.py` favorites agent (Claude) maps free text to ESPN team codes + English player names.
+- `nba_bot/factcheck.py` fact-check agent: a second Claude call checks each recap against its fact sheet and fixes it; then code verifies every number (and triple-double / double-double / overtime claims) exists in the facts, else falls back to a code-built recap. Accuracy is a hard requirement from Sariel.
+- `nba_bot/prefs.py` favorites agent (Claude) maps free text (typos OK) to ESPN team codes + player {English, Hebrew} names; every player is confirmed against the 30 live ESPN rosters, unknown names go back to the user as "לא זיהיתי".
 - `nba_bot/llm.py` single Claude entry point: Claude Code CLI headless (`claude -p --json-schema`), billed to Sariel's subscription via CLAUDE_CODE_OAUTH_TOKEN (same as job-agent). No paid API key.
 - `nba_bot/bot.py` conversation state machine (new -> awaiting_favorites -> active/stopped) and the morning job.
 - `nba_bot/db.py` SQLite at `$DATA_DIR/bot.db` (default `./data`).
@@ -33,3 +34,4 @@ WhatsApp bot for Sariel: every morning at 08:00 (Israel) it sends a spoiler-free
 ## Roadmap
 - [ ] Deploy to GCP e2-micro + Meta setup (README steps)
 - [ ] Follow-up message for late West-coast games that end after 08:00
+- [ ] Test writer + fact-check agents live once CLAUDE_CODE_OAUTH_TOKEN exists (only simulated so far)

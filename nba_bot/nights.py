@@ -6,7 +6,7 @@ import time
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import config, db, espn, recap
+from . import config, db, espn, factcheck, recap
 
 log = logging.getLogger(__name__)
 
@@ -34,6 +34,7 @@ def recaps_for(day: date) -> tuple[list[dict], dict[str, str]]:
     done = {g["id"] for g in games if g["final"]}
     if cached and cached["recaps"] and done <= set(cached["recaps"]):
         return games, cached["recaps"]
-    recaps = recap.write_recaps(games)
+    recaps = recap.write_recaps(games)       # writer agent
+    recaps = factcheck.verify(games, recaps)  # fact-check agent + number check
     db.save_recaps(day.isoformat(), recaps)
     return games, recaps

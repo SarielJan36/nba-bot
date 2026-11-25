@@ -70,6 +70,7 @@ def recaps(day: date, ranked: list[dict], texts: dict[str, str]) -> str:
         ot = g["periods"] - 4
         if ot > 0:
             score += " (הארכה)" if ot == 1 else f" ({ot} הארכות)"
+        heart = " ❤️" if g["favorites_hit"] else ""
         body = texts.get(g["id"], "אין סיכום למשחק הזה.")
-        blocks.append(f"🏀 *{score}*\n{body}\n▶️ תקציר: {g['highlights']}")
+        blocks.append(f"🏀 *{score}*{heart}\n{body}\n▶️ {g['highlights']}")
     return "\n\n".join(blocks)

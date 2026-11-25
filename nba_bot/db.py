@@ -45,6 +45,10 @@ def conn():
 def init():
     with conn() as c:
         c.executescript(SCHEMA)
+        # Added later: Hebrew names of favorite players, for display only.
+        cols = {r["name"] for r in c.execute("PRAGMA table_info(users)")}
+        if "fav_players_he" not in cols:
+            c.execute("ALTER TABLE users ADD COLUMN fav_players_he TEXT NOT NULL DEFAULT '[]'")
 
 
 # --- users ---
@@ -56,6 +60,7 @@ def get_user(phone: str) -> dict | None:
     u = dict(row)
     u["fav_teams"] = json.loads(u["fav_teams"])
     u["fav_players"] = json.loads(u["fav_players"])
+    u["fav_players_he"] = json.loads(u["fav_players_he"]) or u["fav_players"]
     return u
 
 
@@ -63,7 +68,7 @@ def upsert_user(phone: str, **fields) -> dict:
     with conn() as c:
         c.execute("INSERT OR IGNORE INTO users(phone, created) VALUES(?, ?)", (phone, time.time()))
         for k, v in fields.items():
-            if k in ("fav_teams", "fav_players"):
+            if k in ("fav_teams", "fav_players", "fav_players_he"):
                 v = json.dumps(v, ensure_ascii=False)
             c.execute(f"UPDATE users SET {k}=? WHERE phone=?", (v, phone))
     return get_user(phone)

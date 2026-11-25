@@ -184,8 +184,27 @@ def _enrich(g: dict, day: date) -> dict:
 
 def highlights_link(g: dict, day: date) -> str:
     """YouTube search for the official highlights: works everywhere, unlike ESPN's geo-locked clips."""
-    q = f"{g['away_name']} vs {g['home_name']} full game highlights {day.strftime('%B')} {day.day}, {day.year}"
+    q = f"{g['away_name']} vs {g['home_name']} highlights {day.strftime('%B')} {day.day} {day.year}"
     return "https://www.youtube.com/results?search_query=" + quote_plus(q)
+
+
+def all_players() -> dict[str, tuple[str, str]]:
+    """{normalized name: (ESPN name, team)} for every player on a current NBA roster.
+    Used to confirm that favorite players really exist (30 requests, only when favorites change)."""
+    from .rating import norm
+    from .teams import TEAMS_EN
+
+    def roster(abbr: str) -> list[tuple[str, str]]:
+        try:
+            data = _get(f"{BASE}/teams/{abbr.lower()}/roster")
+            return [(a["displayName"], abbr) for a in data.get("athletes", [])]
+        except requests.RequestException as e:
+            log.warning("roster %s failed: %s", abbr, e)
+            return []
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        rosters = pool.map(roster, TEAMS_EN)
+    return {norm(name): (name, team) for r in rosters for name, team in r}
 
 
 def fetch_night(day: date) -> list[dict]:

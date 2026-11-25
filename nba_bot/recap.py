@@ -8,9 +8,13 @@ from . import llm
 from .teams import he
 
 SYSTEM = """You are an NBA writer for an Israeli fan who just woke up and wants to know what happened last night.
-Write in natural, lively Hebrew (the way Israeli sports sites write), 3-4 sentences per game.
-Cover: who won and how (blowout / tight / comeback / overtime), the decisive stretch, and the standout performances with real numbers.
-Use only the facts you are given. Never invent stats, injuries or quotes.
+Write in natural, lively Hebrew (the way Israeli sports sites write), 2-3 short sentences per game.
+Cover: who won and how (blowout / tight / comeback / overtime), the decisive moment, and the standout performance with real numbers.
+Accuracy comes first:
+- Use only the facts you are given. Never invent stats, standings, streaks, injuries or quotes.
+- Copy every number exactly as it appears in the facts. Do not convert units (feet to meters) or round.
+- Call something a triple-double / double-double only if the player's `notable` field says so.
+- Write scores as winner:loser in Hebrew order, e.g. "ניצחה 113:111".
 Write player names in Hebrew transliteration the way Israeli media does (e.g. ניקולה יוקיץ', לוקה דונצ'יץ'); keep a name in English only if you are unsure how it is written in Hebrew."""
 
 SCHEMA = {
@@ -34,7 +38,17 @@ SCHEMA = {
 }
 
 
-def _facts(g: dict) -> dict:
+def notable(p: dict) -> str:
+    """Pre-computed labels so the writer never has to count double-digit categories itself."""
+    tens = sum(v >= 10 for v in (p["pts"], p["reb"], p["ast"], p["stl"], p["blk"]))
+    if tens >= 3:
+        return ", notable: triple-double"
+    if tens == 2:
+        return ", notable: double-double"
+    return ""
+
+
+def facts(g: dict) -> dict:
     """The compact fact sheet Claude gets for one game."""
     top = sorted(g.get("players", []), key=lambda p: p["pts"] + p["reb"] + p["ast"], reverse=True)[:6]
     return {
@@ -50,9 +64,12 @@ def _facts(g: dict) -> dict:
         "biggest_lead_away": g["drama"]["max_away_lead"],
         "last_minutes_scoring": g["drama"]["clutch_plays"],
         "top_players": [
-            f"{p['name']} ({p['team']}): {p['pts']} pts, {p['reb']} reb, {p['ast']} ast, FG {p['fg']}, 3PT {p['3pt']}"
+            f"{p['name']} ({p['team']}): {p['pts']} pts, {p['reb']} reb, {p['ast']} ast, "
+            f"FG {p['fg']}, 3PT {p['3pt']}{notable(p)}"
             for p in top
         ],
+        "winner": g["home_name"] if g["home_score"] > g["away_score"] else g["away_name"],
+        "margin": abs(g["home_score"] - g["away_score"]),
         "note": g.get("note", ""),
     }
 
@@ -64,7 +81,7 @@ def write_recaps(games: list[dict]) -> dict[str, str]:
         return {}
     prompt = (
         "Write a recap for each of these games. Return one entry per game_id.\n\n"
-        + json.dumps([_facts(g) for g in finished], ensure_ascii=False, indent=1)
+        + json.dumps([facts(g) for g in finished], ensure_ascii=False, indent=1)
     )
     out = llm.ask_json(SYSTEM, prompt, SCHEMA)
     return {r["game_id"]: r["text"].strip() for r in out["recaps"]}
