@@ -73,12 +73,12 @@ def base_score(g: dict) -> dict:
     total = (swings + closeness + late + back_forth + comeback + stars + quality) * 1.2
     total = max(0.0, min(total, 100.0))
 
+    # Tags must not tell you *how* the game unfolds: no "comeback" tag (if you see a team
+    # down 30 you'd know it comes back). A comeback still raises the score above.
     tags = []
     tense = doubt >= 0.6 if doubt is not None else d["late_close_share"] >= 0.7
     if tense or overtimes:
         tags.append("🔥 סיום מותח")
-    if deficit_overcome >= 15:
-        tags.append("🎢 קאמבק")
     if d["lead_changes"] >= 12:
         tags.append("↔️ הרבה חילופי יתרון")
     if special:
