@@ -63,7 +63,9 @@ def ranking(day: date, ranked: list[dict], unfinished: list[dict]) -> str:
     return "\n".join(lines).strip()
 
 
-def recaps(day: date, ranked: list[dict], texts: dict[str, str]) -> str:
+def recaps(day: date, ranked: list[dict], texts: dict[str, str], videos: dict[str, str] | None = None) -> str:
+    """Direct video link when the highlights agent found a verified one, else a YouTube search."""
+    videos = videos or {}
     blocks = [f"📝 *סיכומי הלילה* ({_date_he(day)}) ⚠️ ספוילרים!"]
     for g in ranked:
         score = f"{he(g['away'])} {g['away_score']} – {g['home_score']} {he(g['home'])}"
@@ -72,5 +74,6 @@ def recaps(day: date, ranked: list[dict], texts: dict[str, str]) -> str:
             score += " (הארכה)" if ot == 1 else f" ({ot} הארכות)"
         heart = " ❤️" if g["favorites_hit"] else ""
         body = texts.get(g["id"], "אין סיכום למשחק הזה.")
-        blocks.append(f"🏀 *{score}*{heart}\n{body}\n▶️ {g['highlights']}")
+        link = videos.get(g["id"]) or g["highlights"]
+        blocks.append(f"🏀 *{score}*{heart}\n{body}\n▶️ {link}")
     return "\n\n".join(blocks)

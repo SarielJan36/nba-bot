@@ -77,6 +77,14 @@ claude setup-token
    ```
    הסקריפט מדפיס בסוף את כתובת ה-Webhook, למשל `https://34-123-45-67.sslip.io/webhook`.
 
+### 4.5 קישורים ישירים לתקצירים (לא חובה)
+בלי השלב הזה הבוט שולח קישור לחיפוש ביוטיוב. עם השלב הזה הוא שולח קישור ישיר לסרטון, אבל רק לסרטון מהערוץ הרשמי של ה-NBA או של אחת משתי הקבוצות, עם שתי הקבוצות והתאריך הנכון בכותרת. אם הוא לא מוצא סרטון כזה, הוא שולח את קישור החיפוש.
+1. באותו פרויקט ב-Google Cloud: **APIs & Services ← Library** ← מחפשים **YouTube Data API v3** ← **Enable**.
+2. **APIs & Services ← Credentials ← Create credentials ← API key**. ליד המפתח לוחצים Edit, ותחת API restrictions בוחרים רק את YouTube Data API v3.
+3. מוסיפים ל-`.env` בשרת את השורה `YOUTUBE_API_KEY=...` ומפעילים מחדש (`sudo systemctl restart nba-bot`).
+
+המכסה החינמית מספיקה לבערך 100 חיפושים ביום. הבוט מחפש פעם אחת לכל משחק בלילה, כך שגם בלילה של 15 משחקים יש מספיק מקום.
+
 ### 5. חיבור ה-Webhook
 ב-Meta, **WhatsApp ← Configuration ← Webhook ← Edit**:
 - **Callback URL:** הכתובת שהסקריפט הדפיס

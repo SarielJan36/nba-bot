@@ -27,6 +27,9 @@ ALLOWED_NUMBERS = {n.strip().lstrip("+") for n in _env("ALLOWED_NUMBERS").split(
 CLAUDE_MODEL = _env("CLAUDE_MODEL", "opus")  # CLI alias: latest Opus on the subscription
 CLAUDE_EFFORT = _env("CLAUDE_EFFORT", "low")
 
+# --- YouTube (optional): direct highlight links. Without it the bot sends search links. ---
+YOUTUBE_API_KEY = _env("YOUTUBE_API_KEY")
+
 # --- Schedule ---
 TIMEZONE = _env("TIMEZONE", "Asia/Jerusalem")
 SEND_HOUR = int(_env("SEND_HOUR", "8"))

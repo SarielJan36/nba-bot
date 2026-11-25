@@ -53,14 +53,14 @@ def send_recaps(wa, user: dict):
         return
     wa.text(user["phone"], "✍️ מכין סיכומים, רגע...")
     try:
-        _, texts = nights.recaps_for(day)
+        texts, videos = nights.recaps_for(day)
     except Exception:
         log.exception("recap agent failed")
-        texts = {}
+        texts, videos = {}, {}
         wa.text(user["phone"], "לא הצלחתי לכתוב סיכומים כרגע, הנה התוצאות והתקצירים:")
     # Games with your favorites first, then the rest by rating.
     ordered = sorted(ranked, key=lambda g: not g["favorites_hit"])
-    wa.text(user["phone"], messages.recaps(day, ordered, texts))
+    wa.text(user["phone"], messages.recaps(day, ordered, texts, videos))
 
 
 def handle_message(wa, phone: str, text: str):

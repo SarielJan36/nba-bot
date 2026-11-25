@@ -6,7 +6,7 @@ import time
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import config, db, espn, factcheck, recap
+from . import config, db, espn, factcheck, recap, youtube
 
 log = logging.getLogger(__name__)
 
@@ -28,13 +28,18 @@ def games_for(day: date) -> list[dict]:
     return games
 
 
-def recaps_for(day: date) -> tuple[list[dict], dict[str, str]]:
+def recaps_for(day: date) -> tuple[dict[str, str], dict[str, str]]:
+    """({game_id: recap}, {game_id: direct video url}) for last night's finished games."""
     games = games_for(day)
     cached = db.get_night(day.isoformat())
     done = {g["id"] for g in games if g["final"]}
     if cached and cached["recaps"] and done <= set(cached["recaps"]):
-        return games, cached["recaps"]
-    recaps = recap.write_recaps(games)       # writer agent
-    recaps = factcheck.verify(games, recaps)  # fact-check agent + number check
-    db.save_recaps(day.isoformat(), recaps)
-    return games, recaps
+        recaps = cached["recaps"]
+    else:
+        recaps = recap.write_recaps(games)       # writer agent
+        recaps = factcheck.verify(games, recaps)  # fact-check agent + number check
+    # Highlights agent: only games without a link yet are searched (videos may be uploaded late).
+    known = cached["videos"] if cached else {}
+    videos = youtube.links_for(games, known)
+    db.save_recaps(day.isoformat(), recaps, videos)
+    return recaps, videos

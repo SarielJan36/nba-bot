@@ -11,7 +11,7 @@ import logging
 import sys
 from datetime import date
 
-from nba_bot import bot, db, espn, messages, nights, rating, recap
+from nba_bot import bot, db, espn, factcheck, messages, nights, rating, recap, youtube
 
 # Windows terminals default to cp1255/cp1252; Hebrew + emoji need UTF-8.
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
@@ -53,7 +53,8 @@ def main():
                 for g in ranked:
                     print(g["away"], g["home"], g["base_rating"], g["drama"] | {"clutch_plays": len(g["drama"]["clutch_plays"])})
         else:
-            print(messages.recaps(day, ranked, recap.write_recaps(games)))
+            texts = factcheck.verify(games, recap.write_recaps(games))
+            print(messages.recaps(day, ranked, texts, youtube.links_for(games, {})))
 
     elif a.cmd == "chat":
         wa = FakeWhatsApp()

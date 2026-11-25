@@ -49,6 +49,9 @@ def init():
         cols = {r["name"] for r in c.execute("PRAGMA table_info(users)")}
         if "fav_players_he" not in cols:
             c.execute("ALTER TABLE users ADD COLUMN fav_players_he TEXT NOT NULL DEFAULT '[]'")
+        # Added later: direct YouTube links per game, {game_id: url}.
+        if "videos" not in {r["name"] for r in c.execute("PRAGMA table_info(nights)")}:
+            c.execute("ALTER TABLE nights ADD COLUMN videos TEXT NOT NULL DEFAULT '{}'")
 
 
 # --- users ---
@@ -90,6 +93,7 @@ def get_night(day: str) -> dict | None:
         "games": json.loads(row["games"]),
         "all_final": bool(row["all_final"]),
         "recaps": json.loads(row["recaps"]) if row["recaps"] else None,
+        "videos": json.loads(row["videos"]),
         "fetched": row["fetched"],
     }
 
@@ -104,9 +108,10 @@ def save_night(day: str, games: list[dict], all_final: bool):
         )
 
 
-def save_recaps(day: str, recaps: dict):
+def save_recaps(day: str, recaps: dict, videos: dict):
     with conn() as c:
-        c.execute("UPDATE nights SET recaps=? WHERE day=?", (json.dumps(recaps, ensure_ascii=False), day))
+        c.execute("UPDATE nights SET recaps=?, videos=? WHERE day=?",
+                  (json.dumps(recaps, ensure_ascii=False), json.dumps(videos), day))
 
 
 # --- webhook de-duplication (Meta retries deliveries) ---
