@@ -2,7 +2,8 @@
 
 Safe by design: it only accepts a video from the official NBA channel or one of the two
 teams' channels, uploaded within 2 days of the game, whose title names both teams and says
-"highlights". Anything else (no API key, quota, network error, no matching video) falls back
+"highlights", and that is not blocked in VIDEO_REGION (NBA channel videos often are in Israel).
+Anything else (no API key, quota, network error, no matching video) falls back
 to the plain YouTube search link, which is what the bot used before.
 
 Needs YOUTUBE_API_KEY (free, from the same Google Cloud project). Each search costs 100 of
@@ -20,6 +21,7 @@ from . import config
 log = logging.getLogger(__name__)
 
 API = "https://www.googleapis.com/youtube/v3/search"
+VIDEOS_API = "https://www.googleapis.com/youtube/v3/videos"
 NBA_CHANNEL_ID = "UCWJ2lWNubArHWmf3FIHbfcQ"
 BAD_WORDS = ("quarter", "#shorts", "shorts", "live", "reaction", "2k", "simulation", "preview",
              "press conference", "summer league", "preseason", "pre-season")
@@ -51,12 +53,12 @@ def wrong_date(title: str, day: date) -> bool:
     return bool(found) and not matches
 
 
-def pick(g: dict, items: list[dict]) -> str | None:
-    """Choose the best acceptable video from YouTube search results, or None."""
+def candidates(g: dict, items: list[dict]) -> list[str]:
+    """Acceptable video ids from YouTube search results, best first (NBA channel, then team channels)."""
     teams = {g["home_name"].lower(), g["away_name"].lower()}
     nicks = (_nickname(g["home_name"]), _nickname(g["away_name"]))
     day = game_day(g)
-    best, best_rank = None, 99
+    found = []  # (rank, video id)
     for it in items:
         vid = it.get("id", {}).get("videoId")
         sn = it.get("snippet", {})
@@ -72,9 +74,17 @@ def pick(g: dict, items: list[dict]) -> str | None:
             rank = 1                      # one of the two teams' own channels
         else:
             continue                      # unknown channels are never trusted
-        if rank < best_rank:
-            best, best_rank = f"https://www.youtube.com/watch?v={vid}", rank
-    return best
+        found.append((rank, vid))
+    return [vid for _, vid in sorted(found, key=lambda x: x[0])]
+
+
+def watchable(restriction: dict | None, region: str) -> bool:
+    """False if YouTube blocks the video in our country (e.g. NBA channel videos in Israel)."""
+    if not restriction:
+        return True
+    if "allowed" in restriction:
+        return region in restriction["allowed"]
+    return region not in restriction.get("blocked", [])
 
 
 def direct_link(g: dict) -> str | None:
@@ -92,7 +102,18 @@ def direct_link(g: dict) -> str | None:
             "publishedBefore": (start + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ"),
         })
         r.raise_for_status()
-        return pick(g, r.json().get("items", []))
+        ids = candidates(g, r.json().get("items", []))
+        if not ids:
+            return None
+        # One cheap extra call (1 unit) to drop videos that are blocked in the user's country.
+        v = requests.get(VIDEOS_API, timeout=15, params={
+            "key": config.YOUTUBE_API_KEY, "part": "contentDetails", "id": ",".join(ids)})
+        v.raise_for_status()
+        limits = {it["id"]: it.get("contentDetails", {}).get("regionRestriction") for it in v.json().get("items", [])}
+        for vid in ids:
+            if vid in limits and watchable(limits[vid], config.VIDEO_REGION):
+                return f"https://www.youtube.com/watch?v={vid}"
+        return None
     except Exception as e:  # never let highlights break the recaps
         log.warning("YouTube lookup failed for %s: %s", g.get("id"), e)
         return None
