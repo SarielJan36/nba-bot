@@ -15,9 +15,9 @@ COMMANDS = {
     "ranking": {"דירוג", "ranking", "הצג דירוג", "🏀 הצג דירוג"},
     "recaps": {"סיכומים", "סיכום", "תקצירים", "recaps", "📝 סיכומים ותקצירים"},
     "favorites": {"מועדפים", "הגדרות", "favorites", "settings", "⚙️ שינוי מועדפים"},
-    "help": {"עזרה", "help", "?"},
+    "help": {"עזרה", "help", "?", "/help"},
     "stop": {"עצור", "stop", "הפסק"},
-    "start": {"התחל", "start"},
+    "start": {"התחל", "start", "/start"},
 }
 
 
@@ -122,7 +122,7 @@ def morning_job(wa):
     log.info("morning job: %d active users", len(users))
     for user in users:
         try:
-            if time.time() - user["last_inbound"] < WINDOW:
+            if not getattr(wa, "has_24h_window", True) or time.time() - user["last_inbound"] < WINDOW:
                 send_ranking(wa, user)
             else:
                 day, ranked, _ = _ranked_for(user)

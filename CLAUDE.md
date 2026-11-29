@@ -33,6 +33,8 @@ WhatsApp bot for Sariel: every morning at 08:00 (Israel) it sends a spoiler-free
 - `.venv\Scripts\uvicorn app:app --port 8000`
 
 ## Roadmap
-- [ ] Deploy to GCP e2-micro + Meta setup (README steps)
+- [x] Deploy to GCP e2-micro (project nba-bot-515806, zone us-central1-c, https://35-254-155-225.sslip.io). Static IP `nba-bot-ip`; boot disk `nba-bot-std` is pd-standard (pd-balanced is NOT in the free tier; swapped 29.11.2026); daily snapshot schedule `default-schedule-1`, 14 days (~2 GB, under the free 5 GB). Firewall tags http-server/https-server. Manage from the PC with gcloud (`gcloud compute ssh arhtk1@nba-bot --zone=us-central1-c`). Secrets go in via `deploy/secrets.sh` on the server (Sariel pastes them; Claude never handles secrets).
+- [x] Switched to Telegram (29.11.2026): Meta locked the WhatsApp business account until business verification (error 131031 / health 141006, 141010) and blocked adding a payment method. `nba_bot/telegram.py` has the same interface as WhatsApp; used when TG_TOKEN is set. Long polling (getUpdates thread started in app lifespan) because Telegram could not resolve the sslip.io host for a webhook. Bot @Sariel_nba_bot, allow-list ALLOWED_TG_IDS. WhatsApp code kept for later.
 - [ ] Follow-up message for late West-coast games that end after 08:00
-- [ ] Test writer + fact-check agents live once CLAUDE_CODE_OAUTH_TOKEN exists (only simulated so far)
+- [x] Writer + fact-check tested live on the server (25.11.2026): fact-check fixed one claim and one recap fell back to the safe version.
+- [ ] Safe (fallback) recap uses English player names; give it Hebrew names

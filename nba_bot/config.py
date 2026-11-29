@@ -23,12 +23,18 @@ WA_TEMPLATE_LANG = _env("WA_TEMPLATE_LANG", "he")
 # Optional allow-list: comma separated numbers in international format without "+" (972501234567).
 ALLOWED_NUMBERS = {n.strip().lstrip("+") for n in _env("ALLOWED_NUMBERS").split(",") if n.strip()}
 
+# --- Telegram (used instead of WhatsApp when TG_TOKEN is set; messages are fetched by polling) ---
+TG_TOKEN = _env("TG_TOKEN")                      # from @BotFather
+# Allow-list of Telegram chat ids (comma separated). Unknown chats are ignored and their id is logged.
+ALLOWED_TG_IDS = {n.strip() for n in _env("ALLOWED_TG_IDS").split(",") if n.strip()}
+
 # --- Claude ---
 CLAUDE_MODEL = _env("CLAUDE_MODEL", "opus")  # CLI alias: latest Opus on the subscription
 CLAUDE_EFFORT = _env("CLAUDE_EFFORT", "low")
 
 # --- YouTube (optional): direct highlight links. Without it the bot sends search links. ---
 YOUTUBE_API_KEY = _env("YOUTUBE_API_KEY")
+VIDEO_REGION = _env("VIDEO_REGION", "IL")  # only send videos that can be watched in this country
 
 # --- Schedule ---
 TIMEZONE = _env("TIMEZONE", "Asia/Jerusalem")
