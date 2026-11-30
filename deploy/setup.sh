@@ -31,7 +31,7 @@ python3 -m venv .venv
 echo "== 5/6 bot service (starts on boot, restarts on crash)"
 sudo tee /etc/systemd/system/nba-bot.service >/dev/null <<UNIT
 [Unit]
-Description=NBA WhatsApp bot
+Description=NBA morning bot
 After=network-online.target
 
 [Service]
