@@ -26,7 +26,11 @@ ALLOWED_NUMBERS = {n.strip().lstrip("+") for n in _env("ALLOWED_NUMBERS").split(
 # --- Telegram (used instead of WhatsApp when TG_TOKEN is set; messages are fetched by polling) ---
 TG_TOKEN = _env("TG_TOKEN")                      # from @BotFather
 # Allow-list of Telegram chat ids (comma separated). Unknown chats are ignored and their id is logged.
+# "*" opens the bot to everyone.
 ALLOWED_TG_IDS = {n.strip() for n in _env("ALLOWED_TG_IDS").split(",") if n.strip()}
+TG_OPEN = "*" in ALLOWED_TG_IDS
+# Max favorites updates per user per day (each one is a Claude call).
+FAVORITES_PER_DAY = int(_env("FAVORITES_PER_DAY", "5"))
 
 # --- Claude ---
 CLAUDE_MODEL = _env("CLAUDE_MODEL", "opus")  # CLI alias: latest Opus on the subscription

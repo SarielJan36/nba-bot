@@ -5,9 +5,21 @@ from __future__ import annotations
 import logging
 import time
 
-from . import db, messages, nights, prefs, rating
+from . import config, db, messages, nights, prefs, rating
 
 log = logging.getLogger(__name__)
+
+_fav_calls: dict[str, tuple[str, int]] = {}  # phone -> (day, count): daily cap on Claude calls
+
+
+def _fav_allowed(phone: str) -> bool:
+    today = time.strftime("%Y-%m-%d")
+    day, n = _fav_calls.get(phone, (today, 0))
+    n = n if day == today else 0
+    if n >= config.FAVORITES_PER_DAY:
+        return False
+    _fav_calls[phone] = (today, n + 1)
+    return True
 
 WINDOW = 24 * 3600 - 10 * 60  # stay a bit inside WhatsApp's 24h customer-service window
 
@@ -99,6 +111,10 @@ def handle_message(wa, phone: str, text: str):
 def _save_favorites(wa, phone: str, text: str):
     if text.strip() in {"דלג", "skip", "אין"}:
         found = {"teams": [], "players": [], "players_he": [], "unclear": []}
+    elif not _fav_allowed(phone):
+        wa.text(phone, "הגעת למגבלת עדכוני המועדפים להיום. נסה שוב מחר 🙂")
+        db.upsert_user(phone, state="active")
+        return
     else:
         try:
             found = prefs.parse_favorites(text)

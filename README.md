@@ -131,7 +131,8 @@ python -m venv .venv
 5. **Secrets:** fill in `.env` (see [`.env.example`](.env.example)), or use the interactive helpers
    `deploy/secrets.sh` and `deploy/telegram.sh`. They validate each value and never print it.
 6. **Allow yourself:** send `/start` to your bot. Your chat id appears in
-   `journalctl -u nba-bot` ("ignoring Telegram chat …"). Add it to `ALLOWED_TG_IDS` and restart.
+   `journalctl -u nba-bot` ("ignoring Telegram chat …"). Add it to `ALLOWED_TG_IDS` and restart,
+   or set `ALLOWED_TG_IDS=*` to open the bot to everyone (favorites updates are capped per user per day).
 
 Optional: add a `YOUTUBE_API_KEY` (YouTube Data API v3, free quota) for direct highlight links.
 

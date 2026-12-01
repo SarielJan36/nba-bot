@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -28,8 +29,16 @@ def games_for(day: date) -> list[dict]:
     return games
 
 
+_recaps_lock = threading.Lock()  # many users may tap at once; write the recaps only once
+
+
 def recaps_for(day: date) -> tuple[dict[str, str], dict[str, str]]:
     """({game_id: recap}, {game_id: direct video url}) for last night's finished games."""
+    with _recaps_lock:
+        return _recaps_for(day)
+
+
+def _recaps_for(day: date) -> tuple[dict[str, str], dict[str, str]]:
     games = games_for(day)
     cached = db.get_night(day.isoformat())
     done = {g["id"] for g in games if g["final"]}
